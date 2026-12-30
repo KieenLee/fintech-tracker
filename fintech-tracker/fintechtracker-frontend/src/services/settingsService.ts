@@ -86,6 +86,15 @@ export const settingsService = {
     const response = await api.get("/Setting/telegram");
     return response.data;
   },
+  createTelegramLinkToken: async (): Promise<{
+    token: string;
+    botUsername: string;
+    linkUrl: string;
+    expiresInSeconds: number;
+  }> => {
+    const response = await api.post("/Setting/telegram/link-token");
+    return response.data;
+  },
   linkTelegram: async (telegramData: TelegramLoginData): Promise<void> => {
     await api.post("/Setting/telegram/link", telegramData);
   },

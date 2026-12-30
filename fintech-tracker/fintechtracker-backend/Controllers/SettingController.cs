@@ -8,6 +8,7 @@ using fintechtracker_backend.Services;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using BCrypt.Net;
+using Microsoft.Extensions.Caching.Memory;
 using Telegram.Bot;
 
 namespace fintechtracker_backend.Controllers
@@ -20,17 +21,20 @@ namespace fintechtracker_backend.Controllers
         private readonly FinTechDbContext _context;
         private readonly ITelegramAuthService _telegramAuthService;
         private readonly ITelegramBotClient _botClient;
+        private readonly IMemoryCache _cache;
         private readonly ILogger<SettingController> _logger;
 
         public SettingController(
             FinTechDbContext context,
             ITelegramAuthService telegramAuthService,
             ITelegramBotClient botClient,
+            IMemoryCache cache,
             ILogger<SettingController> logger)
         {
             _context = context;
             _telegramAuthService = telegramAuthService;
             _botClient = botClient;
+            _cache = cache;
             _logger = logger;
         }
 
@@ -290,6 +294,42 @@ namespace fintechtracker_backend.Controllers
             };
 
             return Ok(response);
+        }
+
+        // POST: api/Setting/telegram/link-token
+        [HttpPost("telegram/link-token")]
+        public async Task<IActionResult> CreateTelegramLinkToken()
+        {
+            var userId = GetCurrentUserId();
+            var user = await _context.Users.FindAsync(userId);
+
+            if (user == null)
+                return NotFound("User not found.");
+
+            var token = Guid.NewGuid().ToString("N");
+            _cache.Set($"tg_link:{token}", userId, TimeSpan.FromMinutes(5));
+
+            string botUsername = "zFintech_Tracker_bot";
+            try
+            {
+                var me = await _botClient.GetMeAsync();
+                if (!string.IsNullOrWhiteSpace(me.Username))
+                {
+                    botUsername = me.Username;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not fetch bot username via GetMeAsync, using fallback.");
+            }
+
+            return Ok(new
+            {
+                token,
+                botUsername,
+                linkUrl = $"https://t.me/{botUsername}?start=link_{token}",
+                expiresInSeconds = 300
+            });
         }
 
         // POST: api/Setting/telegram/link

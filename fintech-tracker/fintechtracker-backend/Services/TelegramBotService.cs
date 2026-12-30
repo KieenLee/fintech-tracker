@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using fintechtracker_backend.Data;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
 using Telegram.Bot.Types;
@@ -101,7 +104,7 @@ namespace fintechtracker_backend.Services
 
                 if (messageText.StartsWith("/"))
                 {
-                    response = await HandleCommandAsync(messageText, telegramUserId, from, telegramService);
+                    response = await HandleCommandAsync(messageText, telegramUserId, chatId, from, scope.ServiceProvider);
                 }
                 else
                 {
@@ -151,14 +154,90 @@ namespace fintechtracker_backend.Services
             return Task.CompletedTask;
         }
 
-        private Task<string> HandleCommandAsync(
+        private async Task<string> HandleCommandAsync(
             string command,
             long telegramUserId,
+            long chatId,
             User user,
-            ITelegramService telegramService)
+            IServiceProvider serviceProvider)
         {
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var cmd = parts[0].ToLower();
+
+            if (cmd == "/start" && parts.Length > 1 && parts[1].StartsWith("link_"))
+            {
+                var token = parts[1].Substring("link_".Length);
+                var cache = serviceProvider.GetRequiredService<IMemoryCache>();
+                var cacheKey = $"tg_link:{token}";
+
+                if (!cache.TryGetValue<int>(cacheKey, out var webUserId))
+                {
+                    return "❌ Mã liên kết đã hết hạn hoặc không hợp lệ.\nVui lòng quay lại trang Cài đặt trên web và bấm liên kết lại!";
+                }
+
+                var db = serviceProvider.GetRequiredService<FinTechDbContext>();
+                var webUser = await db.Users.FindAsync(webUserId);
+                if (webUser == null)
+                {
+                    return "❌ Không tìm thấy tài khoản FinTech Tracker tương ứng.";
+                }
+
+                var telegramIdStr = telegramUserId.ToString();
+                var alreadyLinked = await db.Users
+                    .AnyAsync(u => u.TelegramUserId == telegramIdStr && u.UserId != webUserId);
+
+                if (alreadyLinked)
+                {
+                    return "⚠️ Tài khoản Telegram này đã được liên kết với một tài khoản FinTech Tracker khác.";
+                }
+
+                webUser.TelegramUserId = telegramIdStr;
+                webUser.TelegramUsername = user.Username;
+                webUser.TelegramFirstName = user.FirstName;
+                webUser.TelegramLastName = user.LastName;
+                webUser.TelegramLinkedAt = DateTime.UtcNow;
+                webUser.UpdatedAt = DateTime.UtcNow;
+
+                var telegramUser = await db.TelegramUsers
+                    .FirstOrDefaultAsync(t => t.TelegramUserId == telegramUserId);
+
+                if (telegramUser == null)
+                {
+                    db.TelegramUsers.Add(new Models.TelegramUser
+                    {
+                        TelegramUserId = telegramUserId,
+                        UserId = webUserId,
+                        ChatId = chatId,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName,
+                        Username = user.Username,
+                        IsActive = true
+                    });
+                }
+                else
+                {
+                    telegramUser.UserId = webUserId;
+                    telegramUser.ChatId = chatId;
+                    telegramUser.FirstName = user.FirstName;
+                    telegramUser.LastName = user.LastName;
+                    telegramUser.Username = user.Username;
+                    telegramUser.IsActive = true;
+                }
+
+                await db.SaveChangesAsync();
+                cache.Remove(cacheKey);
+
+                _logger.LogInformation("Linked Telegram user {TelegramId} to web user {WebUserId} via deep link",
+                    telegramUserId, webUserId);
+
+                return $"🎉 Liên kết thành công với FinTech Tracker!\n\n" +
+                       $"Xin chào {user.FirstName}, tài khoản Telegram của bạn đã được kết nối với {webUser.Email}.\n\n" +
+                       $"✅ Bạn có thể bắt đầu sử dụng ngay:\n" +
+                       $"• \"Mua cafe 25k\"\n" +
+                       $"• \"Hôm nay tôi chi bao nhiêu?\"\n" +
+                       $"• \"Số dư tài khoản?\"\n\n" +
+                       $"💡 Quay lại trang web — trạng thái sẽ tự động cập nhật trong vài giây!";
+            }
 
             var response = cmd switch
             {
@@ -206,7 +285,7 @@ namespace fintechtracker_backend.Services
                 _ => "❓ Lệnh không hợp lệ. Sử dụng /help để xem hướng dẫn."
             };
 
-            return Task.FromResult(response);
+            return response;
         }
 
         public override async Task StopAsync(CancellationToken cancellationToken)
