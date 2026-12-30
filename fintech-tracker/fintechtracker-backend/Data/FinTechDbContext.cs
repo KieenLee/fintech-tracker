@@ -39,9 +39,16 @@ public partial class FinTechDbContext : DbContext
     public DbSet<TelegramMessage> TelegramMessages { get; set; }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        var config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        var connStr = config.GetConnectionString("MyCnn");
-        optionsBuilder.UseMySql(connStr, ServerVersion.AutoDetect(connStr));
+        if (!optionsBuilder.IsConfigured)
+        {
+            var config = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true)
+                .AddEnvironmentVariables()
+                .Build();
+            var connStr = config.GetConnectionString("MyCnn");
+            optionsBuilder.UseMySql(connStr, ServerVersion.AutoDetect(connStr));
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
