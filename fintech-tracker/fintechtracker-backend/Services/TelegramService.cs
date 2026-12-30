@@ -136,6 +136,31 @@ namespace fintechtracker_backend.Services
                 };
                 _context.TelegramMessages.Add(message);
 
+                // Hỗ trợ tạo ví nhanh qua chat (VD: "Tạo ví Momo 500k", "Thêm ví Vietcombank 2tr")
+                var createdAccount = await _accountRepository.TryCreateAccountFromChatAsync(telegramUser.UserId, messageText);
+                if (createdAccount != null)
+                {
+                    var walletTypeLabel = createdAccount.AccountType switch
+                    {
+                        "e_wallet" => "Ví điện tử",
+                        "bank_account" => "Ngân hàng",
+                        "credit_card" => "Thẻ tín dụng",
+                        _ => "Tiền mặt"
+                    };
+
+                    var walletResponse = $"💼 Đã sẵn sàng ví \"{createdAccount.AccountName}\"\n" +
+                                         $"📂 Loại: {walletTypeLabel}\n" +
+                                         $"💵 Số dư: {createdAccount.CurrentBalance:N0} {createdAccount.CurrencyCode}";
+
+                    message.Response = walletResponse;
+                    message.Processed = true;
+                    await _context.SaveChangesAsync();
+                    return walletResponse;
+                }
+
+                // Tự động tạo ví "Tiền mặt" mặc định nếu user chưa có ví nào
+                await _accountRepository.EnsureDefaultAccountAsync(telegramUser.UserId);
+
                 // ===== NEW: Build AI Context (like QuickAdd) =====
                 var context = await BuildTelegramAIContextAsync(telegramUser.UserId, messageText);
 

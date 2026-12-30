@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import AddTransactionDialog from "@/components/AddTransactionDialog";
+import { AddAccountDialog } from "@/components/AddAccountDialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,7 +28,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Plus, Search, Download, Edit, Trash2 } from "lucide-react";
+import { Plus, Search, Download, Edit, Trash2, Wallet } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ const Transactions = () => {
   const { toast } = useToast();
   const { formatCurrency } = useCurrency();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [accountFilter, setAccountFilter] = useState("all");
@@ -241,10 +243,16 @@ const Transactions = () => {
           </h1>
           <p className="text-muted-foreground">{t("transactions.subtitle")}</p>
         </div>
-        <Button onClick={() => setIsAddDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t("transactions.add_transaction")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setIsAddAccountOpen(true)}>
+            <Wallet className="mr-2 h-4 w-4" />
+            Thêm ví
+          </Button>
+          <Button onClick={() => setIsAddDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            {t("transactions.add_transaction")}
+          </Button>
+        </div>
       </div>
 
       {/* Filters and Search */}
@@ -481,6 +489,12 @@ const Transactions = () => {
         }}
         onSave={handleTransactionSave}
         editingTransaction={editingTransaction}
+      />
+
+      <AddAccountDialog
+        open={isAddAccountOpen}
+        onOpenChange={setIsAddAccountOpen}
+        onAccountCreated={loadInitialData}
       />
     </div>
   );

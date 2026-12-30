@@ -61,5 +61,30 @@ namespace fintechtracker_backend.Controllers
                 return StatusCode(500, new { message = "Error retrieving account", error = ex.Message });
             }
         }
+
+        [HttpPost]
+        public async Task<ActionResult<AccountDto>> CreateAccount([FromBody] CreateAccountDto dto)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized(new { message = "Invalid user authentication" });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.AccountName))
+            {
+                return BadRequest(new { message = "Account name is required" });
+            }
+
+            try
+            {
+                var created = await _accountRepository.CreateAccountAsync(userId, dto);
+                return CreatedAtAction(nameof(GetAccount), new { id = created.AccountId }, created);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error creating account", error = ex.Message });
+            }
+        }
     }
 }

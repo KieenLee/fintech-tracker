@@ -9,6 +9,14 @@ export interface Account {
   accountColor?: string;
 }
 
+export interface CreateAccountRequest {
+  accountName: string;
+  accountType: "cash" | "bank_account" | "e_wallet" | "credit_card";
+  currentBalance: number;
+  currencyCode: string;
+  accountColor?: string;
+}
+
 export const accountService = {
   getAccounts: async (): Promise<Account[]> => {
     try {
@@ -28,5 +36,10 @@ export const accountService = {
       console.error("Error fetching account:", error);
       throw error;
     }
+  },
+
+  createAccount: async (data: CreateAccountRequest): Promise<Account> => {
+    const response = await api.post("/Account", data);
+    return response.data;
   },
 };

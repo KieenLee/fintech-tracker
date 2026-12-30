@@ -175,6 +175,18 @@ namespace fintechtracker_backend.Controllers
                     UpdatedAt = DateTime.UtcNow
                 };
                 _context.Userprofiles.Add(userProfile);
+                _context.Accounts.Add(new Account
+                {
+                    UserId = user.UserId,
+                    AccountName = "Tiền mặt",
+                    AccountType = "cash",
+                    CurrentBalance = 0,
+                    CurrencyCode = "VND",
+                    AccountColor = "#10B981",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                });
                 await _context.SaveChangesAsync();
 
                 // Clear OTP cache
@@ -289,6 +301,18 @@ namespace fintechtracker_backend.Controllers
                         UpdatedAt = DateTime.UtcNow
                     };
                     _context.Userprofiles.Add(userProfile);
+                    _context.Accounts.Add(new Account
+                    {
+                        UserId = newUser.UserId,
+                        AccountName = "Tiền mặt",
+                        AccountType = "cash",
+                        CurrentBalance = 0,
+                        CurrencyCode = "VND",
+                        AccountColor = "#10B981",
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    });
                     await _context.SaveChangesAsync();
 
                     var registerToken = GenerateJwtToken(newUser);

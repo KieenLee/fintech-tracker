@@ -32,6 +32,30 @@ namespace fintechtracker_backend.Services
         {
             try
             {
+                // Hỗ trợ tạo ví nhanh qua chat (VD: "Tạo ví Momo 500k", "Thêm ví Vietcombank 2tr")
+                var createdAccount = await _accountRepository.TryCreateAccountFromChatAsync(userId, request.Message);
+                if (createdAccount != null)
+                {
+                    var typeLabel = createdAccount.AccountType switch
+                    {
+                        "e_wallet" => "Ví điện tử",
+                        "bank_account" => "Ngân hàng",
+                        "credit_card" => "Thẻ tín dụng",
+                        _ => "Tiền mặt"
+                    };
+
+                    return new QuickAddResponseDto
+                    {
+                        Type = "query",
+                        Response = request.Language == "vi"
+                            ? $"💼 Đã sẵn sàng ví \"{createdAccount.AccountName}\" ({typeLabel}) — Số dư: {createdAccount.CurrentBalance:N0} {createdAccount.CurrencyCode}!"
+                            : $"💼 Wallet \"{createdAccount.AccountName}\" ({typeLabel}) is ready — Balance: {createdAccount.CurrentBalance:N0} {createdAccount.CurrencyCode}!"
+                    };
+                }
+
+                // Tự động tạo ví "Tiền mặt" mặc định nếu user chưa có ví nào
+                await _accountRepository.EnsureDefaultAccountAsync(userId);
+
                 // Build context
                 var context = await BuildContextAsync(userId, request.Message, request.Language);
 

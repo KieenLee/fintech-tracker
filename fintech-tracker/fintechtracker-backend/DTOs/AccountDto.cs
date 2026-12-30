@@ -13,4 +13,13 @@ namespace fintechtracker_backend.DTOs
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
+
+    public class CreateAccountDto
+    {
+        public string AccountName { get; set; } = null!;
+        public string AccountType { get; set; } = "cash";
+        public decimal CurrentBalance { get; set; } = 0;
+        public string CurrencyCode { get; set; } = "VND";
+        public string? AccountColor { get; set; }
+    }
 }
