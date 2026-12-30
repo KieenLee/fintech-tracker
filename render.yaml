@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: fintech-tracker-api
+    runtime: docker
+    plan: free
+    rootDir: fintech-tracker/fintechtracker-backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__MyCnn
+        sync: false
+      - key: Jwt__Key
+        sync: false
+      - key: Jwt__Issuer
+        sync: false
+      - key: Jwt__Audience
+        sync: false
+      - key: Telegram__BotToken
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
