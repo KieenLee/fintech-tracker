@@ -167,11 +167,11 @@ const QuickAddChat = ({ isOpen, onClose, onAddTransaction }: QuickAddChatProps) 
   if (!isOpen) return null;
 
   return (
-    <Card className="fixed bottom-4 right-4 w-80 h-96 shadow-lg z-50 animate-scale-in">
-      <CardHeader className="pb-3">
+    <Card className="fixed bottom-4 right-4 w-80 sm:w-96 h-[440px] max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden shadow-xl border z-50 animate-scale-in">
+      <CardHeader className="shrink-0 py-3 px-4 border-b">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-sm">
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4 text-primary" />
             Quick Add Assistant
           </CardTitle>
           <Button
@@ -184,8 +184,8 @@ const QuickAddChat = ({ isOpen, onClose, onAddTransaction }: QuickAddChatProps) 
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col h-full pb-4">
-        <ScrollArea className="flex-1 pr-4">
+      <CardContent className="flex-1 min-h-0 flex flex-col p-3 gap-2 overflow-hidden">
+        <ScrollArea className="flex-1 min-h-0 pr-2">
           <div className="space-y-3">
             {messages.map((message) => (
               <div
@@ -232,7 +232,7 @@ const QuickAddChat = ({ isOpen, onClose, onAddTransaction }: QuickAddChatProps) 
           </div>
         </ScrollArea>
         
-        <div className="flex gap-2 mt-3">
+        <div className="shrink-0 flex gap-2 pt-2 border-t">
           <Input
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
