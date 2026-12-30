@@ -12,6 +12,11 @@ CREATE TABLE Users (
     password_hash VARCHAR(255) NOT NULL, -- **QUAN TRỌNG**: Luôn lưu mật khẩu đã được băm.
     role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
     telegram_user_id VARCHAR(50) NULL UNIQUE, -- Liên kết với tài khoản Telegram.
+    TelegramFirstName LONGTEXT NULL,
+    TelegramLastName LONGTEXT NULL,
+    TelegramLinkedAt DATETIME(6) NULL,
+    TelegramPhotoUrl LONGTEXT NULL,
+    TelegramUsername LONGTEXT NULL,
     is_active BOOLEAN DEFAULT TRUE, -- Trạng thái tài khoản (kích hoạt/vô hiệu hóa).
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -164,7 +169,8 @@ CREATE TABLE `TelegramUsers` (
 CREATE TABLE `TelegramMessages` (
     `MessageId` bigint NOT NULL AUTO_INCREMENT,
     `TelegramUserId` bigint NOT NULL,
-    `MessageText` text NULL,
+    `MessageText` longtext NOT NULL,
+    `TelegramMessageId` int NULL,
     `Processed` tinyint(1) NOT NULL DEFAULT 0,
     `Response` text NULL,
     `CreatedAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
