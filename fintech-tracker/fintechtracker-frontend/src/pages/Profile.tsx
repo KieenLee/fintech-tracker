@@ -402,7 +402,9 @@ const Profile = () => {
                     <AvatarImage
                       src={
                         profileData.avatarUrl
-                          ? `${import.meta.env.VITE_API_URL}${profileData.avatarUrl}`
+                          ? /^https?:\/\//i.test(profileData.avatarUrl)
+                            ? profileData.avatarUrl
+                            : `${import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")}${profileData.avatarUrl}`
                           : "/placeholder.svg"
                       }
                       alt={displayName}

@@ -80,7 +80,8 @@ const Settings = () => {
   const [unlinkingTelegram, setUnlinkingTelegram] = useState(false);
 
   // ===== CẤU HÌNH BOT USERNAME =====
-  const TELEGRAM_BOT_USERNAME = "@Fintech_Tracker_Bot";
+  const TELEGRAM_BOT_USERNAME =
+    import.meta.env.VITE_TELEGRAM_BOT_USERNAME || "zFintech_Tracker_bot";
 
   const [profile, setProfile] = useState({
     firstName: "",

@@ -3,10 +3,10 @@ namespace fintechtracker_backend.DTOs
     public class UpdateProfileDto
     {
         public required string FirstName { get; set; }
-        public required string LastName { get; set; }
+        public string? LastName { get; set; }
         public required string Username { get; set; }
         public required string Email { get; set; }
-        public required string PhoneNumber { get; set; }
+        public string? PhoneNumber { get; set; }
         public required string Currency { get; set; }
         public required string Language { get; set; }
     }
@@ -43,10 +43,10 @@ namespace fintechtracker_backend.DTOs
     public class UserSettingsResponseDto
     {
         public required string FirstName { get; set; }
-        public required string LastName { get; set; }
+        public string? LastName { get; set; }
         public required string Username { get; set; }
         public required string Email { get; set; }
-        public required string PhoneNumber { get; set; }
+        public string? PhoneNumber { get; set; }
         public required string Currency { get; set; }
         public required string Language { get; set; }
         public required NotificationSettingsDto Notifications { get; set; }

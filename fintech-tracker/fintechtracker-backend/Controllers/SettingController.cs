@@ -118,8 +118,9 @@ namespace fintechtracker_backend.Controllers
             if (usernameExists)
                 return BadRequest("Username already exists.");
 
-            // Validate phone (ví dụ: chỉ số, độ dài 9-15)
-            if (!System.Text.RegularExpressions.Regex.IsMatch(updateDto.PhoneNumber, @"^\d{9,15}$"))
+            // Validate phone (chỉ kiểm tra nếu có nhập: chỉ số, độ dài 9-15)
+            if (!string.IsNullOrWhiteSpace(updateDto.PhoneNumber) &&
+                !System.Text.RegularExpressions.Regex.IsMatch(updateDto.PhoneNumber, @"^\d{9,15}$"))
                 return BadRequest("Invalid phone number format.");
 
             var userProfile = await _context.Userprofiles.FirstOrDefaultAsync(p => p.UserId == userId);
@@ -133,8 +134,8 @@ namespace fintechtracker_backend.Controllers
             if (userProfile != null)
             {
                 userProfile.FirstName = updateDto.FirstName;
-                userProfile.LastName = updateDto.LastName;
-                userProfile.Phone = updateDto.PhoneNumber; // <-- Đúng chuẩn
+                userProfile.LastName = string.IsNullOrWhiteSpace(updateDto.LastName) ? null : updateDto.LastName.Trim();
+                userProfile.Phone = string.IsNullOrWhiteSpace(updateDto.PhoneNumber) ? null : updateDto.PhoneNumber.Trim();
 
                 var settings = new JObject();
                 if (!string.IsNullOrEmpty(userProfile.Settings))
