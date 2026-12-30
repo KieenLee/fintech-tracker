@@ -55,6 +55,17 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchDashboardData();
+
+    let lastFetch = Date.now();
+    const handleFocus = () => {
+      if (Date.now() - lastFetch > 3000) {
+        lastFetch = Date.now();
+        fetchDashboardData();
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, []);
 
   useEffect(() => {

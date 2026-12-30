@@ -62,9 +62,20 @@ const Transactions = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  // Load initial data
+  // Load initial data & refresh when returning to tab
   useEffect(() => {
     loadInitialData();
+
+    let lastFetch = Date.now();
+    const handleFocus = () => {
+      if (Date.now() - lastFetch > 3000) {
+        lastFetch = Date.now();
+        loadInitialData();
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, []);
 
   // Load transactions when filters change
